@@ -4196,3 +4196,42 @@ body > section {
     grid-template-columns: 1fr;
   }
 }
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .navbar .container,
+  .nav-container {
+    position: relative;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .nav-menu {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    padding: 12px 0;
+  }
+
+  .nav-list li,
+  .nav-list a,
+  .nav-list button {
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+  }
+}
