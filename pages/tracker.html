@@ -3,13 +3,757 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Study Tracker v2 & Kontak — EduSpace</title>
+    <title>📌 Study Tracker — EduSpace</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='36' y2='36'%3E%3Cstop offset='0%25' stop-color='%23FFE28A'/%3E%3Cstop offset='55%25' stop-color='%23E5B84B'/%3E%3Cstop offset='100%25' stop-color='%23B38422'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='32' height='32' rx='9' fill='%23121722' stroke='url(%23g)' stroke-width='2.2'/%3E%3Cpath d='M10 13.5C12.8 12.2 15.6 12.4 18 14.2C20.4 12.4 23.2 12.2 26 13.5V24.5C23.2 23.2 20.4 23.4 18 25.2C15.6 23.4 12.8 23.2 10 24.5Z' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18 14.2V25.2' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="../css/style.css" />
+    <style>
+      .page-header {
+        padding-bottom: 24px;
+      }
+
+      .tracker-section {
+        padding-top: 12px;
+        padding-bottom: 64px;
+      }
+
+      .tracker-god-shell {
+        position: relative;
+      }
+
+      .tracker-god-shell::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border-radius: 26px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 226, 138, 0.34),
+          rgba(229, 184, 75, 0.08),
+          rgba(255, 226, 138, 0.28)
+        );
+        filter: blur(16px);
+        opacity: 0.55;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .tracker-god-shell > .tracker-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 28px;
+      }
+
+      .tracker-panel-card {
+        position: relative;
+        overflow: hidden;
+        padding: 28px;
+        background: linear-gradient(
+          160deg,
+          rgba(20, 26, 38, 0.94) 0%,
+          rgba(12, 16, 25, 0.97) 100%
+        );
+        border: 1px solid rgba(229, 184, 75, 0.26);
+        box-shadow:
+          0 22px 48px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 226, 138, 0.14);
+        transition:
+          transform 0.25s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+
+      .tracker-panel-card::after {
+        content: "";
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 210px;
+        height: 210px;
+        background: radial-gradient(
+          circle,
+          rgba(229, 184, 75, 0.14) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      .tracker-panel-card:hover {
+        border-color: rgba(255, 226, 138, 0.45);
+        box-shadow:
+          0 26px 56px rgba(0, 0, 0, 0.65),
+          0 0 28px rgba(229, 184, 75, 0.14);
+      }
+
+      .tracker-panel-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #ffe28a;
+        background: rgba(229, 184, 75, 0.12);
+        border: 1px solid rgba(229, 184, 75, 0.3);
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+
+      .tracker-panel-card h2 {
+        margin-bottom: 8px;
+      }
+
+      .tracker-panel-card .panel-desc {
+        margin-bottom: 18px;
+      }
+
+      .tracker-mini-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .tracker-mini-stat {
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(229, 184, 75, 0.16);
+        text-align: center;
+      }
+
+      .tracker-mini-stat strong {
+        display: block;
+        font-size: 1rem;
+        color: #ffe28a;
+      }
+
+      .tracker-mini-stat span {
+        font-size: 0.72rem;
+        color: #94a3b8;
+      }
+
+      .tracker-progress-wrap {
+        margin: 0 0 20px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(229, 184, 75, 0.14);
+      }
+
+      .tracker-progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        color: var(--text-secondary, #cbd5e1);
+        margin-bottom: 10px;
+      }
+
+      .tracker-progress-meta strong {
+        color: #ffe28a;
+      }
+
+      .tracker-progress-bar {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .tracker-progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          #b38422 0%,
+          #e5b84b 55%,
+          #ffe28a 100%
+        );
+        box-shadow: 0 0 14px rgba(229, 184, 75, 0.55);
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .tracker-focus-box {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 16px;
+        margin-bottom: 18px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: rgba(229, 184, 75, 0.06);
+        border: 1px solid rgba(229, 184, 75, 0.24);
+      }
+
+      .tracker-focus-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .tracker-focus-clock {
+        display: inline-block;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+        font-weight: 800;
+        color: #ffe28a;
+        letter-spacing: 0.05em;
+      }
+
+      .tracker-focus-custom-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* STEPPER KUSTOM GELAP-EMAS (MENGGANTIKAN SPINNER PUTIH BAWAAN BROWSER) */
+      .tracker-stepper {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 11px;
+        background: rgba(12, 16, 25, 0.94);
+        border: 1px solid rgba(229, 184, 75, 0.38);
+        overflow: hidden;
+      }
+
+      .tracker-step-btn {
+        width: 30px;
+        height: 34px;
+        border: none;
+        background: rgba(229, 184, 75, 0.1);
+        color: #ffe28a;
+        font-size: 0.95rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.18s ease,
+          color 0.18s ease;
+      }
+
+      .tracker-step-btn:hover {
+        background: rgba(229, 184, 75, 0.25);
+        color: #ffffff;
+      }
+
+      .tracker-minutes-input {
+        width: 58px;
+        height: 34px;
+        padding: 0 6px;
+        border: none;
+        border-left: 1px solid rgba(229, 184, 75, 0.22);
+        border-right: 1px solid rgba(229, 184, 75, 0.22);
+        background: transparent;
+        color: #ffe28a;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-align: center;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+
+      .tracker-minutes-input::-webkit-outer-spin-button,
+      .tracker-minutes-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      .tracker-minutes-input:focus {
+        outline: none;
+        background: rgba(229, 184, 75, 0.08);
+      }
+
+      .tracker-focus-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tracker-focus-btn {
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid rgba(229, 184, 75, 0.35);
+        background: rgba(255, 255, 255, 0.05);
+        color: #f8fafc;
+        transition:
+          background 0.2s ease,
+          transform 0.15s ease;
+      }
+
+      .tracker-focus-btn:hover {
+        transform: translateY(-1px);
+        background: rgba(229, 184, 75, 0.16);
+      }
+
+      .tracker-focus-btn.primary {
+        color: #11151d;
+        border-color: #ffe28a;
+        background: linear-gradient(
+          135deg,
+          #ffe28a 0%,
+          #e5b84b 60%,
+          #b38422 100%
+        );
+      }
+
+      .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .filter-btn {
+        appearance: none;
+        -webkit-appearance: none;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .filter-btn:hover {
+        color: #ffe28a;
+        border-color: rgba(229, 184, 75, 0.38);
+        background: rgba(229, 184, 75, 0.08);
+        transform: translateY(-1px);
+      }
+
+      .filter-btn.active {
+        color: #11151d;
+        font-weight: 700;
+        background: linear-gradient(
+          135deg,
+          #ffe28a 0%,
+          #e5b84b 60%,
+          #b38422 100%
+        );
+        border-color: #ffe28a;
+        box-shadow: 0 0 16px rgba(229, 184, 75, 0.35);
+      }
+
+      .todo-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 8px;
+        margin-bottom: 20px;
+      }
+
+      .todo-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        margin-bottom: 0;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.18s ease,
+          border-color 0.2s ease,
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .todo-item:hover {
+        transform: translateX(3px);
+        border-color: rgba(255, 226, 138, 0.35);
+      }
+
+      .todo-item span,
+      .todo-item .todo-text,
+      .todo-item.completed span,
+      .todo-item.completed .todo-text,
+      .todo-item.completed {
+        text-decoration: none !important;
+      }
+
+      .todo-item.completed {
+        border-color: rgba(229, 184, 75, 0.45);
+        background: rgba(229, 184, 75, 0.08);
+        box-shadow: 0 0 18px rgba(229, 184, 75, 0.1);
+      }
+
+      .eduspace-check-badge {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: rgba(255, 226, 138, 0.65);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(229, 184, 75, 0.28);
+        cursor: pointer;
+        transition:
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .eduspace-check-badge:hover {
+        border-color: #ffe28a;
+        color: #ffe28a;
+      }
+
+      .todo-item.completed .eduspace-check-badge {
+        color: #11151d;
+        background: linear-gradient(
+          135deg,
+          #ffe28a 0%,
+          #e5b84b 60%,
+          #b38422 100%
+        );
+        border-color: #ffe28a;
+        transform: scale(1.08);
+        box-shadow: 0 0 14px rgba(229, 184, 75, 0.45);
+      }
+
+      .todo-footer {
+        padding-top: 14px;
+        margin-top: 8px;
+      }
+
+      .contact-form .form-group {
+        margin-bottom: 18px;
+      }
+
+      /* ANGKA TIMER KIRI BAWAH AGAK GEDE + RESPONSIF + ANIMASI TIAP GANTI ANGKA */
+      @keyframes digitTickPop {
+        0% {
+          transform: scale(0.86) translateY(3px);
+          filter: brightness(1.45);
+        }
+        55% {
+          transform: scale(1.08) translateY(-1px);
+          filter: brightness(1.2);
+        }
+        100% {
+          transform: scale(1) translateY(0);
+          filter: brightness(1);
+        }
+      }
+
+      .digit-tick-anim {
+        animation: digitTickPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .eduspace-bottom-left-timer {
+        position: fixed;
+        left: clamp(12px, 2.5vw, 24px);
+        bottom: clamp(12px, 2.5vw, 24px);
+        z-index: 9985;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: clamp(9px, 1.4vw, 13px) clamp(14px, 2vw, 20px);
+        border-radius: 18px;
+        background: linear-gradient(
+          145deg,
+          rgba(18, 24, 36, 0.92),
+          rgba(10, 14, 22, 0.96)
+        );
+        border: 1px solid rgba(255, 226, 138, 0.45);
+        backdrop-filter: blur(12px);
+        box-shadow:
+          0 14px 34px rgba(0, 0, 0, 0.55),
+          0 0 22px rgba(229, 184, 75, 0.2);
+        max-width: calc(100vw - 24px);
+      }
+
+      .eduspace-bottom-left-label {
+        font-size: clamp(0.68rem, 1.1vw, 0.78rem);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #cbd5e1;
+      }
+
+      .eduspace-bottom-left-digits {
+        display: inline-block;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        color: #ffe28a;
+        text-shadow: 0 0 18px rgba(229, 184, 75, 0.45);
+      }
+
+      /* FULL SCREEN BLUR OVERLAY SAAT WAKTU SELESAI / BALIK DARI TAB LAIN */
+      @keyframes overlayReveal {
+        0% {
+          opacity: 0;
+          backdrop-filter: blur(0px);
+        }
+        100% {
+          opacity: 1;
+          backdrop-filter: blur(14px);
+        }
+      }
+
+      @keyframes modalCardSpring {
+        0% {
+          opacity: 0;
+          transform: scale(0.84) translateY(28px);
+        }
+        70% {
+          opacity: 1;
+          transform: scale(1.03) translateY(-4px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @keyframes quoteShimmer {
+        0%,
+        100% {
+          opacity: 0.85;
+          transform: translateY(0);
+        }
+        50% {
+          opacity: 1;
+          transform: translateY(-2px);
+        }
+      }
+
+      @keyframes repeatSpinHover {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .eduspace-timer-done-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(7, 10, 17, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .eduspace-timer-done-overlay.active {
+        display: flex;
+        animation: overlayReveal 0.35s ease forwards;
+      }
+
+      .eduspace-timer-done-card {
+        width: min(540px, 100%);
+        padding: clamp(24px, 4vw, 38px);
+        border-radius: 26px;
+        text-align: center;
+        background: linear-gradient(
+          160deg,
+          rgba(23, 30, 45, 0.96) 0%,
+          rgba(11, 15, 24, 0.98) 100%
+        );
+        border: 1px solid rgba(255, 226, 138, 0.52);
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.75),
+          0 0 45px rgba(229, 184, 75, 0.25);
+        animation: modalCardSpring 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .eduspace-done-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #11151d;
+        background: linear-gradient(
+          135deg,
+          #ffe28a 0%,
+          #e5b84b 60%,
+          #b38422 100%
+        );
+        margin-bottom: 16px;
+      }
+
+      .eduspace-done-title {
+        font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+        font-weight: 900;
+        color: #ffffff;
+        margin-bottom: 12px;
+      }
+
+      .eduspace-done-quote {
+        font-size: clamp(0.98rem, 2vw, 1.18rem);
+        line-height: 1.65;
+        color: #ffe28a;
+        font-weight: 600;
+        margin-bottom: 26px;
+        animation: quoteShimmer 2.8s ease-in-out infinite;
+      }
+
+      .eduspace-done-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      /* TOMBOL ULANGI DURASI ELEGAN + IKON REPEAT SVG */
+      .eduspace-repeat-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 999px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #ffe28a;
+        background: rgba(229, 184, 75, 0.11);
+        border: 1px solid rgba(255, 226, 138, 0.45);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        transition:
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .eduspace-repeat-btn:hover {
+        transform: translateY(-2px);
+        background: rgba(229, 184, 75, 0.22);
+        border-color: #ffe28a;
+        box-shadow: 0 12px 26px rgba(229, 184, 75, 0.22);
+      }
+
+      .eduspace-repeat-btn:hover .eduspace-repeat-icon {
+        animation: repeatSpinHover 0.55s ease;
+      }
+
+      .eduspace-repeat-icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+      }
+    </style>
   </head>
   <body>
     <header class="navbar">
       <div class="container nav-container">
-        <a href="../index.html" class="logo">Edu<span>Space.</span></a>
+        <a
+          href="../index.html"
+          class="logo brand-logo brand-logo-right"
+          aria-label="EduSpace Beranda"
+        >
+          <span class="brand-text"
+            >Edu<span class="brand-accent">Space.</span></span
+          >
+          <svg
+            class="brand-mark"
+            width="30"
+            height="30"
+            viewBox="0 0 36 36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="eduGoldGradTrack"
+                x1="0"
+                y1="0"
+                x2="36"
+                y2="36"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#FFE28A" />
+                <stop offset="55%" stop-color="#E5B84B" />
+                <stop offset="100%" stop-color="#B38422" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="1.5"
+              y="1.5"
+              width="33"
+              height="33"
+              rx="10"
+              fill="rgba(229, 184, 75, 0.12)"
+              stroke="url(#eduGoldGradTrack)"
+              stroke-width="1.6"
+            />
+            <g class="brand-svg-inner-spin">
+              <circle
+                cx="18"
+                cy="18"
+                r="10.5"
+                stroke="url(#eduGoldGradTrack)"
+                stroke-width="1.2"
+                stroke-dasharray="4 4"
+              />
+              <circle cx="25.5" cy="9.5" r="2" fill="#FFE28A" />
+            </g>
+            <path
+              d="M10.5 14C13 12.7 15.7 12.9 18 14.6C20.3 12.9 23 12.7 25.5 14V23.5C23 22.2 20.3 22.4 18 24.1C15.7 22.4 13 22.2 10.5 23.5V14Z"
+              stroke="url(#eduGoldGradTrack)"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M18 14.6V24.1"
+              stroke="url(#eduGoldGradTrack)"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </a>
 
         <button
           type="button"
@@ -37,103 +781,229 @@
     <main>
       <section class="page-header">
         <div class="container">
-          <span class="badge">Manajemen Belajar</span>
-          <h1>Study Tracker & Hubungi Mentor</h1>
+          <span class="badge"
+            >✦ Command Center Produktivitas &amp; Catatan Belajar ✦</span
+          >
+          <h1>Study Tracker</h1>
           <p>
-            Catat target belajarmu hari ini (tersimpan otomatis di browser) atau
-            kirim pertanyaan ke tim kami.
+            Kunci target fokus belajarmu setiap hari, atur durasi belajar bebas,
+            dan pantau progres yang tetap berjalan walau pindah tab atau
+            halaman.
           </p>
         </div>
       </section>
 
-      <section class="tracker-contact-section">
-        <div class="container two-column-grid">
-          <article class="panel-card">
-            <h2>Target Belajar Harian</h2>
-            <p class="panel-subtitle">
-              Klik teks tugas untuk mencoret jika sudah selesai.
-            </p>
+      <section class="tracker-section">
+        <div class="container tracker-god-shell">
+          <div class="tracker-grid">
+            <!-- KOLOM KIRI: Misi Target Harian -->
+            <div class="panel-card tracker-panel-card">
+              <span class="tracker-panel-kicker">⚡ Daily Focus Mission</span>
+              <h2>Misi Target Harian</h2>
+              <p class="panel-desc">
+                Klik tombol centang atau target untuk menandai tuntas (tanpa
+                dicoret). Progres &amp; daftar tersimpan otomatis di browser.
+              </p>
 
-            <form id="todo-form" class="todo-form" novalidate>
-              <input
-                type="text"
-                id="todo-input"
-                placeholder="Contoh: Review materi Flexbox & Grid..."
-              />
-              <button type="submit" class="btn btn-primary">Tambah</button>
-            </form>
-            <p id="todo-error" class="error-msg"></p>
+              <div class="tracker-mini-stats" aria-live="polite">
+                <div class="tracker-mini-stat">
+                  <strong id="stat-total-misi">0</strong>
+                  <span>Total Target</span>
+                </div>
+                <div class="tracker-mini-stat">
+                  <strong id="stat-aktif-misi">0</strong>
+                  <span>Sedang Dikejar</span>
+                </div>
+                <div class="tracker-mini-stat">
+                  <strong id="stat-tuntas-misi">0</strong>
+                  <span>Tuntas</span>
+                </div>
+              </div>
 
-            <div class="filter-pills">
-              <button
-                type="button"
-                class="filter-pill active"
-                data-filter="all"
-              >
-                Semua
-              </button>
-              <button type="button" class="filter-pill" data-filter="active">
-                Belum Selesai
-              </button>
-              <button type="button" class="filter-pill" data-filter="completed">
-                Selesai
-              </button>
-            </div>
+              <div class="tracker-progress-wrap" aria-live="polite">
+                <div class="tracker-progress-meta">
+                  <span>Progres Misi Hari Ini</span>
+                  <strong id="tracker-progress-label">0 / 0 Tuntas (0%)</strong>
+                </div>
+                <div class="tracker-progress-bar">
+                  <div
+                    class="tracker-progress-fill"
+                    id="tracker-progress-fill"
+                  ></div>
+                </div>
+              </div>
 
-            <div class="todo-summary">
-              <span id="task-counter">0 dari 0 tugas selesai</span>
-              <button type="button" id="clear-completed-btn" class="text-btn">
-                Hapus yang Selesai
-              </button>
-            </div>
-
-            <ul id="todo-list" class="todo-list"></ul>
-          </article>
-
-          <article class="panel-card">
-            <h2>Kirim Pesan / Request Materi</h2>
-            <p class="panel-subtitle">
-              Ada materi yang ingin ditambahkan? Isi form di bawah ini.
-            </p>
-
-            <form id="contact-form" class="contact-form" novalidate>
-              <div class="form-group">
-                <label for="sender-name">Nama Lengkap</label>
+              <form id="todo-form" class="todo-form">
                 <input
                   type="text"
-                  id="sender-name"
-                  placeholder="Masukkan nama kamu"
+                  id="todo-input"
+                  placeholder="Contoh: Bedah logika DOM & taklukkan 10 soal kuis..."
+                  autocomplete="off"
                 />
-              </div>
+                <button type="submit" class="btn btn-primary">
+                  Tambah Misi
+                </button>
+              </form>
 
-              <div class="form-group">
-                <label for="sender-email">Email Aktif</label>
-                <input
-                  type="email"
-                  id="sender-email"
-                  placeholder="nama@email.com"
-                />
-              </div>
-
-              <div class="form-group">
-                <div class="label-row">
-                  <label for="sender-message">Pesan atau Saran Materi</label>
-                  <span id="char-counter" class="char-counter">0 / 250</span>
+              <div
+                class="tracker-focus-box"
+                aria-label="Sesi Fokus Belajar Fleksibel"
+              >
+                <div class="tracker-focus-top">
+                  <div>
+                    <div style="font-size: 0.72rem; color: #94a3b8">
+                      Sesi Fokus Belajar (Tetap jalan lintas tab &amp; navbar)
+                    </div>
+                    <div class="tracker-focus-clock" id="focus-timer-display">
+                      25:00
+                    </div>
+                  </div>
+                  <div class="tracker-focus-controls">
+                    <button
+                      type="button"
+                      class="tracker-focus-btn primary"
+                      id="focus-toggle-btn"
+                    >
+                      Mulai
+                    </button>
+                    <button
+                      type="button"
+                      class="tracker-focus-btn"
+                      id="focus-reset-btn"
+                    >
+                      Reset
+                    </button>
+                  </div>
                 </div>
-                <textarea
-                  id="sender-message"
-                  rows="4"
-                  maxlength="250"
-                  placeholder="Tulis pesanmu di sini..."
-                ></textarea>
+
+                <div class="tracker-focus-custom-row">
+                  <label
+                    for="focus-custom-minutes"
+                    style="font-size: 0.78rem; color: #cbd5e1"
+                  >
+                    Durasi (menit):
+                  </label>
+                  <div class="tracker-stepper">
+                    <button
+                      type="button"
+                      class="tracker-step-btn"
+                      id="focus-step-minus"
+                      aria-label="Kurangi 1 menit"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      id="focus-custom-minutes"
+                      class="tracker-minutes-input"
+                      min="1"
+                      max="240"
+                      value="25"
+                      aria-label="Masukkan durasi belajar dalam menit"
+                    />
+                    <button
+                      type="button"
+                      class="tracker-step-btn"
+                      id="focus-step-plus"
+                      aria-label="Tambah 1 menit"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    class="tracker-focus-btn"
+                    id="focus-apply-btn"
+                  >
+                    Set &amp; Mulai
+                  </button>
+                </div>
               </div>
 
-              <p id="contact-status" class="form-status"></p>
-              <button type="submit" class="btn btn-primary btn-full">
-                Kirim Pesan
-              </button>
-            </form>
-          </article>
+              <div class="filter-buttons">
+                <button
+                  type="button"
+                  class="filter-btn active"
+                  data-filter="all"
+                >
+                  Semua
+                </button>
+                <button type="button" class="filter-btn" data-filter="active">
+                  Sedang Dikejar
+                </button>
+                <button
+                  type="button"
+                  class="filter-btn"
+                  data-filter="completed"
+                >
+                  Tuntas
+                </button>
+              </div>
+
+              <ul id="todo-list" class="todo-list"></ul>
+
+              <div class="todo-footer">
+                <span id="todo-count">0 misi belum tuntas</span>
+                <button
+                  type="button"
+                  id="clear-completed-btn"
+                  class="text-btn danger-text"
+                >
+                  Bersihkan yang Tuntas
+                </button>
+              </div>
+            </div>
+
+            <!-- KOLOM KANAN: Catatan / Pertanyaan Materi -->
+            <div class="panel-card tracker-panel-card">
+              <span class="tracker-panel-kicker"
+                >✦ Study Notes &amp; Q&amp;A</span
+              >
+              <h2>Catatan / Pertanyaan Materi</h2>
+              <p class="panel-desc">
+                Tulis ringkasan pemahaman, poin evaluasi kuis, atau pertanyaan
+                materi untuk tim EduSpace.
+              </p>
+
+              <form id="contact-form" class="contact-form" novalidate>
+                <div class="form-group">
+                  <label for="contact-name">Nama Lengkap</label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    placeholder="Masukkan nama kamu"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-email">Email</label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    placeholder="nama@email.com"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="contact-message">Pesan / Catatan</label>
+                    <span id="char-counter" class="char-counter">0/250</span>
+                  </div>
+                  <textarea
+                    id="contact-message"
+                    rows="4"
+                    maxlength="250"
+                    placeholder="Tulis catatan belajar atau pertanyaanmu..."
+                  ></textarea>
+                </div>
+
+                <p id="contact-status" class="form-status"></p>
+                <button type="submit" class="btn btn-primary btn-full">
+                  Kirim Catatan
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -147,7 +1017,586 @@
       </div>
     </footer>
 
+    <!-- ANGKA TIMER DI KIRI BAWAH (AGAK GEDE, RESPONSIF, ANIMASI PER DETIK) -->
+    <div
+      class="eduspace-bottom-left-timer"
+      id="eduspace-corner-timer"
+      aria-live="polite"
+    >
+      <span class="eduspace-bottom-left-label">Fokus</span>
+      <span class="eduspace-bottom-left-digits" id="eduspace-corner-digits"
+        >25:00</span
+      >
+    </div>
+
+    <!-- FULL SCREEN BLUR OVERLAY SAAT WAKTU SELESAI / BALIK DARI TAB LAIN -->
+    <div
+      class="eduspace-timer-done-overlay"
+      id="eduspace-done-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="eduspace-done-title"
+    >
+      <div class="eduspace-timer-done-card">
+        <div class="eduspace-done-badge">✦ Sesi Fokus Selesai ✦</div>
+        <h2 class="eduspace-done-title" id="eduspace-done-title">
+          Waktu Belajar Tuntas!
+        </h2>
+        <p class="eduspace-done-quote" id="eduspace-done-quote">
+          “Konsistensi kecil yang lo jaga hari ini adalah pondasi besar buat
+          hasil luar biasa di depan. Tarik napas dulu, lalu lanjutkan langkah
+          terbaik lo.”
+        </p>
+        <div class="eduspace-done-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="eduspace-done-close-btn"
+          >
+            Lanjutkan
+          </button>
+          <button
+            type="button"
+            class="eduspace-repeat-btn"
+            id="eduspace-done-restart-btn"
+          >
+            <svg
+              class="eduspace-repeat-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span>Ulangi Durasi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIKA UTAMA TRACKER + STEPPER + PERSISTENT FOCUS TIMER + FULLSCREEN COMPLETION -->
+    <script>
+      (function () {
+        const TRACKER_KEY = "eduspace_study_tasks_v1";
+        const FOCUS_STATE_KEY = "eduspace_focus_timer_state_v1";
+        const todoListEl = document.getElementById("todo-list");
+        const progressLabelEl = document.getElementById(
+          "tracker-progress-label",
+        );
+        const progressFillEl = document.getElementById("tracker-progress-fill");
+        const statTotalEl = document.getElementById("stat-total-misi");
+        const statAktifEl = document.getElementById("stat-aktif-misi");
+        const statTuntasEl = document.getElementById("stat-tuntas-misi");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+
+        const focusDisplayEl = document.getElementById("focus-timer-display");
+        const cornerDigitsEl = document.getElementById(
+          "eduspace-corner-digits",
+        );
+        const focusToggleBtn = document.getElementById("focus-toggle-btn");
+        const focusResetBtn = document.getElementById("focus-reset-btn");
+        const focusMinutesInput = document.getElementById(
+          "focus-custom-minutes",
+        );
+        const focusStepMinus = document.getElementById("focus-step-minus");
+        const focusStepPlus = document.getElementById("focus-step-plus");
+        const focusApplyBtn = document.getElementById("focus-apply-btn");
+
+        const doneOverlayEl = document.getElementById("eduspace-done-overlay");
+        const doneQuoteEl = document.getElementById("eduspace-done-quote");
+        const doneCloseBtn = document.getElementById("eduspace-done-close-btn");
+        const doneRestartBtn = document.getElementById(
+          "eduspace-done-restart-btn",
+        );
+
+        const baseTitle = document.title;
+        let lastFormattedClock = "";
+        let completionShownThisRun = false;
+
+        const quotes = [
+          "“Konsistensi kecil yang lo jaga hari ini adalah pondasi besar buat hasil luar biasa di depan. Tarik napas dulu, lalu lanjutkan langkah terbaik lo.”",
+          "“Satu sesi fokus yang tuntas lebih berharga daripada seribu rencana yang cuma singgah di pikiran. Keren banget progres lo hari ini.”",
+          "“Pelan tapi pasti, setiap menit fokus lo ngebentuk versi terbaik dari diri lo sendiri. Istirahat sebentar, habis itu gas lagi.”",
+        ];
+
+        function clampMinutes(val) {
+          const parsed = parseInt(val, 10);
+          if (!Number.isFinite(parsed) || parsed < 1) return 1;
+          if (parsed > 240) return 240;
+          return parsed;
+        }
+
+        function triggerDigitAnimation(el) {
+          if (!el) return;
+          el.classList.remove("digit-tick-anim");
+          void el.offsetWidth;
+          el.classList.add("digit-tick-anim");
+        }
+
+        function playCompletionChime() {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const notes = [523.25, 659.25, 783.99];
+            notes.forEach(function (freq, idx) {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.value = freq;
+              const start = ctx.currentTime + idx * 0.14;
+              gain.gain.setValueAtTime(0.001, start);
+              gain.gain.exponentialRampToValueAtTime(0.12, start + 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.6);
+            });
+          } catch (e) {
+            // Abaikan jika browser memblokir audio otomatis
+          }
+        }
+
+        function openCompletionModal() {
+          if (completionShownThisRun || !doneOverlayEl) return;
+          completionShownThisRun = true;
+          if (doneQuoteEl) {
+            const randomIdx = Math.floor(Math.random() * quotes.length);
+            doneQuoteEl.textContent = quotes[randomIdx];
+          }
+          doneOverlayEl.classList.add("active");
+          document.title = "✦ Waktu Habis! — " + baseTitle;
+          playCompletionChime();
+        }
+
+        function closeCompletionModal() {
+          if (!doneOverlayEl) return;
+          doneOverlayEl.classList.remove("active");
+          document.title = baseTitle;
+        }
+
+        if (doneCloseBtn) {
+          doneCloseBtn.addEventListener("click", closeCompletionModal);
+        }
+
+        if (doneRestartBtn) {
+          doneRestartBtn.addEventListener("click", function () {
+            closeCompletionModal();
+            completionShownThisRun = false;
+            startFocusFromSeconds(focusState.configuredMinutes * 60);
+          });
+        }
+
+        function readFocusState() {
+          const fallback = {
+            configuredMinutes: 25,
+            remainingSeconds: 25 * 60,
+            isRunning: false,
+            endTime: null,
+            completedPendingAck: false,
+          };
+          try {
+            const raw = localStorage.getItem(FOCUS_STATE_KEY);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") return fallback;
+
+            const mins =
+              typeof parsed.configuredMinutes === "number" &&
+              parsed.configuredMinutes >= 1
+                ? Math.min(240, Math.round(parsed.configuredMinutes))
+                : 25;
+
+            let rem =
+              typeof parsed.remainingSeconds === "number" &&
+              parsed.remainingSeconds >= 0
+                ? Math.floor(parsed.remainingSeconds)
+                : mins * 60;
+
+            let running = Boolean(parsed.isRunning);
+            let endTime =
+              typeof parsed.endTime === "number" ? parsed.endTime : null;
+            let pendingAck = Boolean(parsed.completedPendingAck);
+
+            if (running && endTime) {
+              rem = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+              if (rem <= 0) {
+                running = false;
+                endTime = null;
+                rem = 0;
+                pendingAck = true;
+              }
+            } else {
+              running = false;
+              endTime = null;
+            }
+
+            return {
+              configuredMinutes: mins,
+              remainingSeconds: rem,
+              isRunning: running,
+              endTime: endTime,
+              completedPendingAck: pendingAck,
+            };
+          } catch (err) {
+            return fallback;
+          }
+        }
+
+        function writeFocusState(state) {
+          try {
+            localStorage.setItem(FOCUS_STATE_KEY, JSON.stringify(state));
+          } catch (err) {
+            // Abaikan jika penyimpanan tidak tersedia
+          }
+        }
+
+        let focusState = readFocusState();
+        if (focusMinutesInput) {
+          focusMinutesInput.value = String(focusState.configuredMinutes);
+        }
+
+        function formatClock(sec) {
+          const safeSec = Math.max(0, Math.floor(sec));
+          const mins = Math.floor(safeSec / 60);
+          const secs = safeSec % 60;
+          const mm = mins < 10 ? "0" + mins : String(mins);
+          const ss = secs < 10 ? "0" + secs : String(secs);
+          return mm + ":" + ss;
+        }
+
+        function refreshFocusUI() {
+          const wasRunning = focusState.isRunning;
+
+          if (focusState.isRunning && focusState.endTime) {
+            const left = Math.max(
+              0,
+              Math.ceil((focusState.endTime - Date.now()) / 1000),
+            );
+            focusState.remainingSeconds = left;
+            if (left <= 0) {
+              focusState.isRunning = false;
+              focusState.endTime = null;
+              focusState.completedPendingAck = true;
+              writeFocusState(focusState);
+            }
+          }
+
+          const formatted = formatClock(focusState.remainingSeconds);
+          if (formatted !== lastFormattedClock) {
+            lastFormattedClock = formatted;
+            if (focusDisplayEl) {
+              focusDisplayEl.textContent = formatted;
+              triggerDigitAnimation(focusDisplayEl);
+            }
+            if (cornerDigitsEl) {
+              cornerDigitsEl.textContent = formatted;
+              triggerDigitAnimation(cornerDigitsEl);
+            }
+            if (focusState.isRunning) {
+              document.title = formatted + " • Fokus — EduSpace";
+            } else if (!focusState.completedPendingAck) {
+              document.title = baseTitle;
+            }
+          }
+
+          if (focusToggleBtn) {
+            if (focusState.isRunning) {
+              focusToggleBtn.textContent = "Jeda";
+            } else if (
+              focusState.remainingSeconds > 0 &&
+              focusState.remainingSeconds < focusState.configuredMinutes * 60
+            ) {
+              focusToggleBtn.textContent = "Lanjut";
+            } else {
+              focusToggleBtn.textContent = "Mulai";
+            }
+          }
+
+          if (
+            (wasRunning || focusState.completedPendingAck) &&
+            focusState.remainingSeconds === 0 &&
+            !focusState.isRunning
+          ) {
+            focusState.completedPendingAck = false;
+            writeFocusState(focusState);
+            openCompletionModal();
+          }
+        }
+
+        function startFocusFromSeconds(sec) {
+          const safeSec = Math.max(1, Math.floor(sec));
+          completionShownThisRun = false;
+          closeCompletionModal();
+          focusState.remainingSeconds = safeSec;
+          focusState.isRunning = true;
+          focusState.completedPendingAck = false;
+          focusState.endTime = Date.now() + safeSec * 1000;
+          writeFocusState(focusState);
+          refreshFocusUI();
+        }
+
+        function pauseFocus() {
+          refreshFocusUI();
+          focusState.isRunning = false;
+          focusState.endTime = null;
+          writeFocusState(focusState);
+          refreshFocusUI();
+        }
+
+        if (focusStepMinus && focusMinutesInput) {
+          focusStepMinus.addEventListener("click", function () {
+            const nextVal = clampMinutes(
+              parseInt(focusMinutesInput.value || "25", 10) - 1,
+            );
+            focusMinutesInput.value = String(nextVal);
+          });
+        }
+
+        if (focusStepPlus && focusMinutesInput) {
+          focusStepPlus.addEventListener("click", function () {
+            const nextVal = clampMinutes(
+              parseInt(focusMinutesInput.value || "25", 10) + 1,
+            );
+            focusMinutesInput.value = String(nextVal);
+          });
+        }
+
+        if (focusToggleBtn) {
+          focusToggleBtn.addEventListener("click", function () {
+            if (focusState.isRunning) {
+              pauseFocus();
+            } else {
+              const targetSec =
+                focusState.remainingSeconds > 0
+                  ? focusState.remainingSeconds
+                  : focusState.configuredMinutes * 60;
+              startFocusFromSeconds(targetSec);
+            }
+          });
+        }
+
+        if (focusResetBtn) {
+          focusResetBtn.addEventListener("click", function () {
+            completionShownThisRun = false;
+            closeCompletionModal();
+            focusState.isRunning = false;
+            focusState.endTime = null;
+            focusState.completedPendingAck = false;
+            focusState.remainingSeconds = focusState.configuredMinutes * 60;
+            writeFocusState(focusState);
+            refreshFocusUI();
+          });
+        }
+
+        if (focusApplyBtn && focusMinutesInput) {
+          focusApplyBtn.addEventListener("click", function () {
+            const mins = clampMinutes(focusMinutesInput.value);
+            focusMinutesInput.value = String(mins);
+            focusState.configuredMinutes = mins;
+            startFocusFromSeconds(mins * 60);
+          });
+        }
+
+        setInterval(function () {
+          focusState = readFocusState();
+          refreshFocusUI();
+        }, 250);
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) {
+            focusState = readFocusState();
+            refreshFocusUI();
+          }
+        });
+
+        window.addEventListener("focus", function () {
+          focusState = readFocusState();
+          refreshFocusUI();
+        });
+
+        window.addEventListener("storage", function (e) {
+          if (e.key === FOCUS_STATE_KEY) {
+            focusState = readFocusState();
+            refreshFocusUI();
+          }
+          if (e.key === TRACKER_KEY) {
+            syncProgressBar();
+          }
+        });
+
+        for (let i = 0; i < filterButtons.length; i++) {
+          filterButtons[i].addEventListener("click", function () {
+            for (let j = 0; j < filterButtons.length; j++) {
+              filterButtons[j].classList.remove("active");
+            }
+            filterButtons[i].classList.add("active");
+          });
+        }
+
+        function decorateTodoItemsWithCheckBadge() {
+          if (!todoListEl) {
+            return;
+          }
+
+          const items = todoListEl.querySelectorAll("li.todo-item");
+          for (let i = 0; i < items.length; i++) {
+            const li = items[i];
+            const isDone = li.classList.contains("completed");
+            let badge = li.querySelector("button.eduspace-check-badge");
+
+            if (!badge) {
+              badge = document.createElement("button");
+              badge.type = "button";
+              badge.className = "eduspace-check-badge";
+              badge.setAttribute("aria-label", "Tandai target tuntas");
+              badge.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const textTarget =
+                  li.querySelector("span, .todo-text, p") || li;
+                textTarget.click();
+              });
+
+              const deleteBtn = li.querySelector(
+                "button.delete-btn, button[class*='delete']",
+              );
+              if (deleteBtn) {
+                li.insertBefore(badge, deleteBtn);
+              } else {
+                li.appendChild(badge);
+              }
+            }
+
+            badge.textContent = isDone ? "✓" : "○";
+          }
+        }
+
+        function syncProgressBar() {
+          decorateTodoItemsWithCheckBadge();
+
+          let tasks = [];
+          try {
+            const raw = localStorage.getItem(TRACKER_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            tasks = Array.isArray(parsed) ? parsed : [];
+          } catch (err) {
+            tasks = [];
+          }
+
+          const total = tasks.length;
+          let done = 0;
+          for (let i = 0; i < tasks.length; i++) {
+            if (tasks[i] && tasks[i].completed) {
+              done = done + 1;
+            }
+          }
+          const active = total - done;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+          if (statTotalEl) statTotalEl.textContent = String(total);
+          if (statAktifEl) statAktifEl.textContent = String(active);
+          if (statTuntasEl) statTuntasEl.textContent = String(done);
+
+          if (progressLabelEl && progressFillEl) {
+            progressLabelEl.textContent =
+              done + " / " + total + " Tuntas (" + pct + "%)";
+            progressFillEl.style.width = pct + "%";
+          }
+        }
+
+        if (todoListEl) {
+          const observer = new MutationObserver(function () {
+            syncProgressBar();
+          });
+          observer.observe(todoListEl, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+        }
+
+        refreshFocusUI();
+        setTimeout(syncProgressBar, 60);
+      })();
+    </script>
+
     <script src="../js/main.js"></script>
     <script src="../js/tracker.js"></script>
+
+    <!-- GSAP SCROLLTRIGGER + MOTION -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script type="module">
+      import {
+        animate,
+        inView,
+      } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
+
+      if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const headings = document.querySelectorAll("main h1, main h2");
+        headings.forEach((heading, index) => {
+          const words = heading.textContent.trim().split(/\s+/);
+          heading.textContent = "";
+
+          const wordSpans = words.map((word) => {
+            const wrap = document.createElement("span");
+            wrap.className = "word-wrap";
+            const span = document.createElement("span");
+            span.className = "word-span";
+            span.textContent = word;
+            wrap.appendChild(span);
+            heading.appendChild(wrap);
+            return span;
+          });
+
+          gsap.fromTo(
+            wordSpans,
+            { yPercent: 110, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.5,
+              stagger: 0.035,
+              ease: "power2.out",
+              scrollTrigger:
+                index === 0
+                  ? undefined
+                  : {
+                      trigger: heading,
+                      start: "top 90%",
+                      once: true,
+                    },
+            },
+          );
+        });
+      }
+
+      const cards = document.querySelectorAll(".panel-card");
+      cards.forEach((card) => {
+        card.classList.add("motion-card");
+        inView(
+          card,
+          () => {
+            animate(
+              card,
+              { opacity: [0, 1], y: [18, 0] },
+              { duration: 0.42, ease: "easeOut" },
+            );
+          },
+          { amount: "some", once: true },
+        );
+      });
+    </script>
   </body>
 </html>

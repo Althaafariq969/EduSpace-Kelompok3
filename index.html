@@ -3,8 +3,63 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EduSpace — Modul Belajar & Portal Produktivitas</title>
+    <title>🚀 EduSpace — Modul Belajar &amp; Portal Produktivitas</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='36' y2='36'%3E%3Cstop offset='0%25' stop-color='%23FFE28A'/%3E%3Cstop offset='55%25' stop-color='%23E5B84B'/%3E%3Cstop offset='100%25' stop-color='%23B38422'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='32' height='32' rx='9' fill='%23121722' stroke='url(%23g)' stroke-width='2.2'/%3E%3Cpath d='M10 13.5C12.8 12.2 15.6 12.4 18 14.2C20.4 12.4 23.2 12.2 26 13.5V24.5C23.2 23.2 20.4 23.4 18 25.2C15.6 23.4 12.8 23.2 10 24.5Z' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18 14.2V25.2' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .module-reader {
+        margin-top: 24px;
+        padding: 24px;
+        border-radius: 20px;
+        background: linear-gradient(
+          160deg,
+          rgba(22, 29, 43, 0.96) 0%,
+          rgba(11, 15, 24, 0.99) 100%
+        );
+        border: 1px solid rgba(255, 226, 138, 0.36);
+        box-shadow: 0 22px 52px rgba(0, 0, 0, 0.6);
+      }
+
+      .module-reader.hidden {
+        display: none;
+      }
+
+      .module-reader-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .module-reader-body h4 {
+        margin-top: 14px;
+        margin-bottom: 8px;
+        color: #ffe28a;
+      }
+
+      .module-answer-list {
+        padding-left: 18px;
+        display: grid;
+        gap: 8px;
+        color: #e2e8f0;
+      }
+
+      .module-reader-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .empty-catalog.hidden {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <!-- LOGIN GATE OVERLAY (DUA CARD TERPISAH: MASUK & DAFTAR BARU) -->
@@ -13,7 +68,72 @@
         <!-- CARD 1: FORM LOGIN -->
         <section class="login-card" id="login-card">
           <div class="login-header">
-            <a href="index.html" class="logo">Edu<span>Space.</span></a>
+            <a
+              href="index.html"
+              class="logo brand-logo brand-logo-right"
+              aria-label="EduSpace Beranda"
+            >
+              <span class="brand-text"
+                >Edu<span class="brand-accent">Space.</span></span
+              >
+              <svg
+                class="brand-mark"
+                width="32"
+                height="32"
+                viewBox="0 0 36 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id="eduGoldGradLogin"
+                    x1="0"
+                    y1="0"
+                    x2="36"
+                    y2="36"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stop-color="#FFE28A" />
+                    <stop offset="55%" stop-color="#E5B84B" />
+                    <stop offset="100%" stop-color="#B38422" />
+                  </linearGradient>
+                </defs>
+                <rect
+                  x="1.5"
+                  y="1.5"
+                  width="33"
+                  height="33"
+                  rx="10"
+                  fill="rgba(229, 184, 75, 0.12)"
+                  stroke="url(#eduGoldGradLogin)"
+                  stroke-width="1.6"
+                />
+                <g class="brand-svg-inner-spin">
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="10.5"
+                    stroke="url(#eduGoldGradLogin)"
+                    stroke-width="1.2"
+                    stroke-dasharray="4 4"
+                  />
+                  <circle cx="25.5" cy="9.5" r="2" fill="#FFE28A" />
+                </g>
+                <path
+                  d="M10.5 14C13 12.7 15.7 12.9 18 14.6C20.3 12.9 23 12.7 25.5 14V23.5C23 22.2 20.3 22.4 18 24.1C15.7 22.4 13 22.2 10.5 23.5V14Z"
+                  stroke="url(#eduGoldGradLogin)"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M18 14.6V24.1"
+                  stroke="url(#eduGoldGradLogin)"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </a>
             <span class="card-pill">Akses Masuk Portal</span>
             <p class="login-subtitle">
               Masuk dulu untuk membuka modul belajar, kuis interaktif, dan study
@@ -42,11 +162,21 @@
 
             <div class="form-group">
               <label for="login-password">Password</label>
-              <input
-                type="password"
-                id="login-password"
-                placeholder="Masukkan password"
-              />
+              <div class="password-field-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  placeholder="Masukkan password"
+                />
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="login-password"
+                  aria-label="Lihat atau sembunyikan password"
+                >
+                  Lihat
+                </button>
+              </div>
             </div>
 
             <p id="login-status" class="form-status"></p>
@@ -66,7 +196,72 @@
         <!-- CARD 2: FORM DAFTAR AKUN BARU -->
         <section class="register-card hidden" id="register-card">
           <div class="login-header">
-            <a href="index.html" class="logo">Edu<span>Space.</span></a>
+            <a
+              href="index.html"
+              class="logo brand-logo brand-logo-right"
+              aria-label="EduSpace Beranda"
+            >
+              <span class="brand-text"
+                >Edu<span class="brand-accent">Space.</span></span
+              >
+              <svg
+                class="brand-mark"
+                width="32"
+                height="32"
+                viewBox="0 0 36 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id="eduGoldGradReg"
+                    x1="0"
+                    y1="0"
+                    x2="36"
+                    y2="36"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stop-color="#FFE28A" />
+                    <stop offset="55%" stop-color="#E5B84B" />
+                    <stop offset="100%" stop-color="#B38422" />
+                  </linearGradient>
+                </defs>
+                <rect
+                  x="1.5"
+                  y="1.5"
+                  width="33"
+                  height="33"
+                  rx="10"
+                  fill="rgba(229, 184, 75, 0.12)"
+                  stroke="url(#eduGoldGradReg)"
+                  stroke-width="1.6"
+                />
+                <g class="brand-svg-inner-spin">
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="10.5"
+                    stroke="url(#eduGoldGradReg)"
+                    stroke-width="1.2"
+                    stroke-dasharray="4 4"
+                  />
+                  <circle cx="25.5" cy="9.5" r="2" fill="#FFE28A" />
+                </g>
+                <path
+                  d="M10.5 14C13 12.7 15.7 12.9 18 14.6C20.3 12.9 23 12.7 25.5 14V23.5C23 22.2 20.3 22.4 18 24.1C15.7 22.4 13 22.2 10.5 23.5V14Z"
+                  stroke="url(#eduGoldGradReg)"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M18 14.6V24.1"
+                  stroke="url(#eduGoldGradReg)"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </a>
             <span class="card-pill card-pill-alt">Registrasi Akun Baru</span>
             <p class="login-subtitle">
               Buat akun belajarmu sendiri agar nama &amp; sesimu tersimpan di
@@ -108,11 +303,21 @@
 
             <div class="form-group">
               <label for="reg-password">Buat Password</label>
-              <input
-                type="password"
-                id="reg-password"
-                placeholder="Minimal 4 karakter"
-              />
+              <div class="password-field-wrap">
+                <input
+                  type="password"
+                  id="reg-password"
+                  placeholder="Minimal 4 karakter"
+                />
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="reg-password"
+                  aria-label="Lihat atau sembunyikan password"
+                >
+                  Lihat
+                </button>
+              </div>
             </div>
 
             <p id="register-status" class="form-status"></p>
@@ -127,7 +332,72 @@
     <!-- HEADER & NAVBAR RESPONSIF -->
     <header class="navbar">
       <div class="container nav-container">
-        <a href="index.html" class="logo">Edu<span>Space.</span></a>
+        <a
+          href="index.html"
+          class="logo brand-logo brand-logo-right"
+          aria-label="EduSpace Beranda"
+        >
+          <span class="brand-text"
+            >Edu<span class="brand-accent">Space.</span></span
+          >
+          <svg
+            class="brand-mark"
+            width="30"
+            height="30"
+            viewBox="0 0 36 36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="eduGoldGradNav"
+                x1="0"
+                y1="0"
+                x2="36"
+                y2="36"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#FFE28A" />
+                <stop offset="55%" stop-color="#E5B84B" />
+                <stop offset="100%" stop-color="#B38422" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="1.5"
+              y="1.5"
+              width="33"
+              height="33"
+              rx="10"
+              fill="rgba(229, 184, 75, 0.12)"
+              stroke="url(#eduGoldGradNav)"
+              stroke-width="1.6"
+            />
+            <g class="brand-svg-inner-spin">
+              <circle
+                cx="18"
+                cy="18"
+                r="10.5"
+                stroke="url(#eduGoldGradNav)"
+                stroke-width="1.2"
+                stroke-dasharray="4 4"
+              />
+              <circle cx="25.5" cy="9.5" r="2" fill="#FFE28A" />
+            </g>
+            <path
+              d="M10.5 14C13 12.7 15.7 12.9 18 14.6C20.3 12.9 23 12.7 25.5 14V23.5C23 22.2 20.3 22.4 18 24.1C15.7 22.4 13 22.2 10.5 23.5V14Z"
+              stroke="url(#eduGoldGradNav)"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M18 14.6V24.1"
+              stroke="url(#eduGoldGradNav)"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </a>
 
         <button
           type="button"
@@ -180,7 +450,7 @@
         <div class="container">
           <div class="stats-grid">
             <article class="stat-card">
-              <h2 class="stat-number">6</h2>
+              <h2 class="stat-number">9</h2>
               <p class="stat-label">Modul Pembelajaran Inti</p>
             </article>
             <article class="stat-card">
@@ -200,14 +470,14 @@
       </section>
 
       <!-- KATALOG MODUL PEMBELAJARAN -->
-      <section id="katalog" class="catalog-section">
+      <section id="katalog" class="catalog-section horizontal-scroll-section">
         <div class="container">
           <div class="section-header">
             <h2>Modul Pembelajaran &amp; Kisi-Kisi Kuis</h2>
             <p>
               Pilih kategori atau ketik kata kunci, lalu klik
               <strong>Buka Modul &amp; Jawaban</strong> untuk membaca materi dan
-              konsep yang keluar di kuis.
+              paket soal terarah yang siap diuji di Mini Quiz.
             </p>
           </div>
 
@@ -226,6 +496,15 @@
               <button type="button" class="tab-btn" data-category="bahasa">
                 Bahasa &amp; Literasi
               </button>
+              <button type="button" class="tab-btn" data-category="agama">
+                Agama
+              </button>
+              <button type="button" class="tab-btn" data-category="matematika">
+                Matematika
+              </button>
+              <button type="button" class="tab-btn" data-category="ips">
+                IPS
+              </button>
               <button type="button" class="tab-btn" data-category="ekskul">
                 Ekskul &amp; Soft Skill
               </button>
@@ -240,152 +519,281 @@
             </div>
           </div>
 
-          <div class="catalog-grid" id="catalog-grid">
-            <article
-              class="course-card"
-              data-category="coding"
-              data-module-id="html-css"
-            >
-              <span class="course-tag">Pemrograman</span>
-              <h3>Modul 1: HTML5 Semantik &amp; CSS3 Murni</h3>
-              <p>
-                Pahami struktur tag semantik (<code>&lt;main&gt;</code>,
-                <code>&lt;nav&gt;</code>), CSS Variables di <code>:root</code>,
-                CSS Grid, dan <code>@media</code> query.
-              </p>
-              <div class="course-meta">
-                <span>8 Modul</span>
-                <span>Pemula</span>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline btn-sm open-module-btn"
-                data-module="html-css"
+          <div class="horizontal-track-wrap">
+            <div class="catalog-grid" id="catalog-grid">
+              <!-- MODUL 1 -->
+              <article
+                class="course-card"
+                data-category="coding"
+                data-module-id="html-css"
+                data-quiz-topic="html-css"
+                data-quiz-mode="prepared"
               >
-                Buka Modul &amp; Jawaban
-              </button>
-            </article>
+                <span class="course-tag">Pemrograman</span>
+                <h3>Modul 1: HTML5 Semantik &amp; CSS3 Murni</h3>
+                <p>
+                  Pahami struktur tag semantik (<code>&lt;main&gt;</code>,
+                  <code>&lt;nav&gt;</code>), CSS Variables di
+                  <code>:root</code>, CSS Grid, dan <code>@media</code> query.
+                  Paket soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>8 Modul • Soal Siap</span>
+                  <span>Pemula</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="html-css"
+                  data-quiz-topic="html-css"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
 
-            <article
-              class="course-card"
-              data-category="coding"
-              data-module-id="js-dom"
-            >
-              <span class="course-tag">Pemrograman</span>
-              <h3>Modul 2: JavaScript DOM, Array &amp; LocalStorage</h3>
-              <p>
-                Pelajari cara kerja <code>addEventListener</code>,
-                <code>trim()</code>, <code>JSON.stringify()</code>, serta
-                penyimpanan data permanen di <code>localStorage</code>.
-              </p>
-              <div class="course-meta">
-                <span>10 Modul</span>
-                <span>Menengah</span>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline btn-sm open-module-btn"
-                data-module="js-dom"
+              <!-- MODUL 2 -->
+              <article
+                class="course-card"
+                data-category="coding"
+                data-module-id="js-dom"
+                data-quiz-topic="js-dom"
+                data-quiz-mode="prepared"
               >
-                Buka Modul &amp; Jawaban
-              </button>
-            </article>
+                <span class="course-tag">Pemrograman</span>
+                <h3>Modul 2: JavaScript DOM, Array &amp; LocalStorage</h3>
+                <p>
+                  Pelajari cara kerja <code>addEventListener</code>,
+                  <code>trim()</code>, <code>JSON.stringify()</code>, serta
+                  penyimpanan data permanen di <code>localStorage</code>. Paket
+                  soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>10 Modul • Soal Siap</span>
+                  <span>Menengah</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="js-dom"
+                  data-quiz-topic="js-dom"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
 
-            <article
-              class="course-card"
-              data-category="bahasa"
-              data-module-id="arab"
-            >
-              <span class="course-tag">Bahasa &amp; Literasi</span>
-              <h3>Modul 3: Tata Bahasa Arab Dasar (Nahwu)</h3>
-              <p>
-                Mengenal pembagian kata dalam bahasa Arab (Ism, Fi'il, Harf),
-                susunan kalimat sederhana, dan kosakata belajar.
-              </p>
-              <div class="course-meta">
-                <span>6 Modul</span>
-                <span>Pemula</span>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline btn-sm open-module-btn"
-                data-module="arab"
+              <!-- MODUL 3 -->
+              <article
+                class="course-card"
+                data-category="bahasa"
+                data-module-id="arab"
+                data-quiz-topic="arab"
+                data-quiz-mode="prepared"
               >
-                Buka Modul &amp; Jawaban
-              </button>
-            </article>
+                <span class="course-tag">Bahasa &amp; Literasi</span>
+                <h3>Modul 3: Tata Bahasa Arab Dasar (Nahwu)</h3>
+                <p>
+                  Mengenal pembagian kata dalam bahasa Arab (Ism, Fi'il, Harf),
+                  susunan kalimat sederhana, dan kosakata belajar. Paket soal
+                  terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>6 Modul • Soal Siap</span>
+                  <span>Pemula</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="arab"
+                  data-quiz-topic="arab"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
 
-            <article
-              class="course-card"
-              data-category="bahasa"
-              data-module-id="sunda"
-            >
-              <span class="course-tag">Bahasa &amp; Literasi</span>
-              <h3>Modul 4: Sastra &amp; Undak Usuk Basa Sunda</h3>
-              <p>
-                Memahami tingkat tutur bahasa Sunda (Basa Loma &amp; Basa
-                Lemes), ungkapan sopan santun, serta literasi daerah.
-              </p>
-              <div class="course-meta">
-                <span>5 Modul</span>
-                <span>Pemula</span>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline btn-sm open-module-btn"
-                data-module="sunda"
+              <!-- MODUL 4 -->
+              <article
+                class="course-card"
+                data-category="bahasa"
+                data-module-id="bahasa-arab-dasar"
+                data-quiz-topic="bahasa-arab-dasar"
+                data-quiz-mode="prepared"
               >
-                Buka Modul &amp; Jawaban
-              </button>
-            </article>
+                <span class="course-tag">Bahasa &amp; Literasi</span>
+                <h3>Modul 4: Bahasa Arab Dasar, Kosakata &amp; Percakapan</h3>
+                <p>
+                  Pelajari sapaan harian (<em>Sabahul Khair</em>), kosakata
+                  sekolah &amp; alat tulis (<em>Kitabun</em>,
+                  <em>Madrasatun</em>, <em>Daftarun</em>), serta percakapan
+                  dasar. Paket soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>6 Modul • Soal Siap</span>
+                  <span>Pemula</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="bahasa-arab-dasar"
+                  data-quiz-topic="bahasa-arab-dasar"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
 
-            <article
-              class="course-card"
-              data-category="ekskul"
-              data-module-id="jaringan"
-            >
-              <span class="course-tag">Ekskul &amp; Soft Skill</span>
-              <h3>Modul 5: Jaringan Komputer &amp; Router</h3>
-              <p>
-                Konsep dasar IP address, pembagian bandwidth, koneksi
-                multi-modem/router, dan validasi input saat konfigurasi.
-              </p>
-              <div class="course-meta">
-                <span>7 Modul</span>
-                <span>Menengah</span>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline btn-sm open-module-btn"
-                data-module="jaringan"
+              <!-- MODUL 5 -->
+              <article
+                class="course-card"
+                data-category="ekskul"
+                data-module-id="jaringan"
+                data-quiz-topic="jaringan"
+                data-quiz-mode="prepared"
               >
-                Buka Modul &amp; Jawaban
-              </button>
-            </article>
+                <span class="course-tag">Ekskul &amp; Soft Skill</span>
+                <h3>Modul 5: Jaringan Komputer &amp; Router</h3>
+                <p>
+                  Konsep dasar IP address, pembagian bandwidth, koneksi
+                  multi-modem/router, dan validasi input saat konfigurasi. Paket
+                  soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>7 Modul • Soal Siap</span>
+                  <span>Menengah</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="jaringan"
+                  data-quiz-topic="jaringan"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
 
-            <article
-              class="course-card"
-              data-category="ekskul"
-              data-module-id="presentasi"
-            >
-              <span class="course-tag">Ekskul &amp; Soft Skill</span>
-              <h3>Modul 6: Produktivitas &amp; Presentasi Q&amp;A</h3>
-              <p>
-                Strategi menyusun target harian di Study Tracker, pentingnya
-                validasi form, dan cara menjawab pertanyaan juri dengan jelas.
-              </p>
-              <div class="course-meta">
-                <span>4 Modul</span>
-                <span>Semua Level</span>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline btn-sm open-module-btn"
-                data-module="presentasi"
+              <!-- MODUL 6 -->
+              <article
+                class="course-card"
+                data-category="ekskul"
+                data-module-id="presentasi"
+                data-quiz-topic="presentasi"
+                data-quiz-mode="prepared"
               >
-                Buka Modul &amp; Jawaban
-              </button>
-            </article>
+                <span class="course-tag">Ekskul &amp; Soft Skill</span>
+                <h3>Modul 6: Produktivitas &amp; Presentasi Q&amp;A</h3>
+                <p>
+                  Strategi menyusun target harian di Study Tracker, pentingnya
+                  validasi form, dan cara menjawab pertanyaan juri dengan jelas.
+                  Paket soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>4 Modul • Soal Siap</span>
+                  <span>Semua Level</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="presentasi"
+                  data-quiz-topic="presentasi"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
+
+              <!-- MODUL 7 -->
+              <article
+                class="course-card"
+                data-category="agama"
+                data-module-id="agama-dasar"
+                data-quiz-topic="agama-dasar"
+                data-quiz-mode="prepared"
+              >
+                <span class="course-tag">Pelajaran Agama</span>
+                <h3>Modul 7: Fikih Ibadah &amp; Akhlak Harian</h3>
+                <p>
+                  Ringkasan rukun wudhu, syarat sah salat, keutamaan adab kepada
+                  orang tua dan guru, serta pembiasaan dzikir harian. Paket soal
+                  terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>5 Modul • Soal Siap</span>
+                  <span>Dasar</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="agama-dasar"
+                  data-quiz-topic="agama-dasar"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
+
+              <!-- MODUL 8 -->
+              <article
+                class="course-card"
+                data-category="matematika"
+                data-module-id="matematika-dasar"
+                data-quiz-topic="matematika-dasar"
+                data-quiz-mode="prepared"
+              >
+                <span class="course-tag">Matematika</span>
+                <h3>Modul 8: Aljabar Dasar, Persamaan &amp; Logika Angka</h3>
+                <p>
+                  Pahami operasi hitung campuran, mencari nilai variabel
+                  <code>x</code> pada persamaan linear sederhana, dan pola
+                  bilangan cepat. Paket soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>6 Modul • Soal Siap</span>
+                  <span>Pemula</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="matematika-dasar"
+                  data-quiz-topic="matematika-dasar"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
+
+              <!-- MODUL 9: IPS -->
+              <article
+                class="course-card"
+                data-category="ips"
+                data-module-id="ips-dasar"
+                data-quiz-topic="ips-dasar"
+                data-quiz-mode="prepared"
+              >
+                <span class="course-tag">IPS</span>
+                <h3>Modul 9: Geografi, Ekonomi &amp; Sejarah Indonesia</h3>
+                <p>
+                  Pelajari kegiatan ekonomi (produksi, distribusi, konsumsi),
+                  letak geografis, serta peristiwa penting sejarah Indonesia.
+                  Paket soal terarah siap diuji.
+                </p>
+                <div class="course-meta">
+                  <span>5 Modul • Soal Siap</span>
+                  <span>Dasar</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm open-module-btn"
+                  data-module="ips-dasar"
+                  data-quiz-topic="ips-dasar"
+                  data-quiz-mode="prepared"
+                >
+                  Buka Modul &amp; Jawaban
+                </button>
+              </article>
+            </div>
           </div>
 
           <p id="empty-catalog-msg" class="empty-catalog hidden">
@@ -418,29 +826,451 @@
             </div>
 
             <div class="module-reader-footer">
-              <a href="pages/quiz.html" class="btn btn-primary"
+              <a
+                href="pages/quiz.html"
+                id="module-quiz-btn"
+                class="btn btn-primary"
                 >Uji Sekarang di Mini Quiz</a
               >
-              <a href="pages/tracker.html" class="btn btn-outline"
+              <a
+                href="pages/tracker.html"
+                id="track-module-btn"
+                class="btn btn-outline"
                 >Catat di Study Tracker</a
               >
             </div>
           </aside>
         </div>
       </section>
+
+      <!-- PENGEMBANG & PETINGGI DARI WEBSITE EDUSPACE (BAGIAN FOTO TETAP UTUH) -->
+      <section id="pengembang-eduspace" class="leaders-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>Pengembang &amp; Petinggi Dari Website EduSpace</h2>
+            <p>
+              Tiga orang utama di balik pengembangan, fitur, dan pengelolaan
+              website EduSpace.
+            </p>
+          </div>
+
+          <div class="leaders-grid">
+            <!-- CARD 1: ALTHA -->
+            <article class="leader-card">
+              <div class="leader-photo" data-fallback="AL">
+                <img
+                  src="assets/image/althaf.jpeg"
+                  alt="Foto Althafariq"
+                  onload="this.parentElement.classList.add('has-photo')"
+                  onerror="this.remove()"
+                />
+              </div>
+              <span class="leader-badge">01 • Core Developer</span>
+              <h3>Althafariq</h3>
+              <p class="leader-role">Portal, UI &amp; Katalog Modul</p>
+            </article>
+
+            <!-- CARD 2: GHASSAN -->
+            <article class="leader-card">
+              <div class="leader-photo" data-fallback="GH">
+                <img
+                  src="assets/image/ghassan.jpeg"
+                  alt="Foto Ghassan"
+                  onload="this.parentElement.classList.add('has-photo')"
+                  onerror="this.remove()"
+                />
+              </div>
+              <span class="leader-badge">02 • Quiz Developer</span>
+              <h3>Ghassan</h3>
+              <p class="leader-role">Sistem Mini Quiz Interaktif</p>
+            </article>
+
+            <!-- CARD 3: FAIRUZ -->
+            <article class="leader-card">
+              <div class="leader-photo" data-fallback="FA">
+                <img
+                  src="assets/image/fairuz.jpeg"
+                  alt="Foto Fairuz"
+                  onload="this.parentElement.classList.add('has-photo')"
+                  onerror="this.remove()"
+                />
+              </div>
+              <span class="leader-badge">03 • Tracker &amp; Repo</span>
+              <h3>Fairuz</h3>
+              <p class="leader-role">Study Tracker &amp; Repository</p>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- FOOTER -->
+    <!-- FOOTER TINGKAT DEWA + KARTU LOKASI MAPS BISA DIKLIK -->
     <footer class="footer">
-      <div class="container footer-content">
-        <p>
-          &copy; 2026 <strong>EduSpace</strong> — Project Kelas 10 Kelompok 3
-          (Altha, Ghassan, Fairuz).
-        </p>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand-box">
+            <a
+              href="index.html"
+              class="logo brand-logo brand-logo-right"
+              aria-label="EduSpace Beranda"
+            >
+              <span class="brand-text"
+                >Edu<span class="brand-accent">Space.</span></span
+              >
+              <svg
+                class="brand-mark"
+                width="30"
+                height="30"
+                viewBox="0 0 36 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id="eduGoldGradFoot"
+                    x1="0"
+                    y1="0"
+                    x2="36"
+                    y2="36"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stop-color="#FFE28A" />
+                    <stop offset="55%" stop-color="#E5B84B" />
+                    <stop offset="100%" stop-color="#B38422" />
+                  </linearGradient>
+                </defs>
+                <rect
+                  x="1.5"
+                  y="1.5"
+                  width="33"
+                  height="33"
+                  rx="10"
+                  fill="rgba(229, 184, 75, 0.12)"
+                  stroke="url(#eduGoldGradFoot)"
+                  stroke-width="1.6"
+                />
+                <g class="brand-svg-inner-spin">
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="10.5"
+                    stroke="url(#eduGoldGradFoot)"
+                    stroke-width="1.2"
+                    stroke-dasharray="4 4"
+                  />
+                  <circle cx="25.5" cy="9.5" r="2" fill="#FFE28A" />
+                </g>
+                <path
+                  d="M10.5 14C13 12.7 15.7 12.9 18 14.6C20.3 12.9 23 12.7 25.5 14V23.5C23 22.2 20.3 22.4 18 24.1C15.7 22.4 13 22.2 10.5 23.5V14Z"
+                  stroke="url(#eduGoldGradFoot)"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M18 14.6V24.1"
+                  stroke="url(#eduGoldGradFoot)"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </a>
+            <p class="footer-tagline">
+              Portal modul belajar, latihan mini quiz interaktif, dan pencatat
+              target harian Study Tracker untuk mendukung proses belajar yang
+              terarah dan konsisten.
+            </p>
+            <div class="footer-badges">
+              <span class="footer-chip">HTML5 • CSS3 • JS</span>
+              <span class="footer-chip">GSAP &amp; Motion</span>
+              <span class="footer-chip">Jonggol, Bogor</span>
+            </div>
+          </div>
+
+          <a
+            href="https://www.google.com/maps/search/?api=1&amp;query=IDN+Boarding+School+Jonggol"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-map-card"
+            aria-label="Buka lokasi IDN Boarding School Jonggol di Google Maps"
+          >
+            <div class="footer-map-artwork" aria-hidden="true"></div>
+            <div class="footer-map-top">
+              <span class="footer-map-pill">📍 Google Maps</span>
+              <div class="footer-map-pin-wrap" aria-hidden="true">
+                <span class="footer-map-pulse"></span>
+                <span class="footer-map-pin"><span>●</span></span>
+              </div>
+            </div>
+            <div class="footer-map-info">
+              <h3 class="footer-map-title">IDN Boarding School Jonggol</h3>
+              <p class="footer-map-address" id="idn-address-text">
+                Jl. Raya Jonggol-Dayeuh, Sukanegara, Kec. Jonggol, Kabupaten
+                Bogor, Jawa Barat 16830
+              </p>
+              <div class="footer-map-actions">
+                <span class="footer-map-cta">Buka di Google Maps →</span>
+                <button
+                  type="button"
+                  id="copy-address-btn"
+                  class="footer-copy-btn"
+                  aria-label="Salin alamat IDN Boarding School Jonggol"
+                >
+                  Salin Alamat
+                </button>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <div class="footer-bottom">
+          <p>
+            &copy; 2026 <strong>EduSpace</strong> — Project Kelas 10 Kelompok 3
+            (Altha, Ghassan, Fairuz).
+          </p>
+        </div>
       </div>
     </footer>
 
     <script src="js/auth.js"></script>
     <script src="js/main.js"></script>
+
+    <!-- TOGGLE PASSWORD + KATALOG 9 MODUL BISA DIKLIK -->
+    <script>
+      (function () {
+        const toggleButtons = document.querySelectorAll(".password-toggle-btn");
+        for (let i = 0; i < toggleButtons.length; i++) {
+          toggleButtons[i].addEventListener("click", function () {
+            const targetId = toggleButtons[i].getAttribute(
+              "data-toggle-password",
+            );
+            const inputEl = document.getElementById(targetId);
+            if (!inputEl) {
+              return;
+            }
+            if (inputEl.type === "password") {
+              inputEl.type = "text";
+              toggleButtons[i].textContent = "Tutup";
+            } else {
+              inputEl.type = "password";
+              toggleButtons[i].textContent = "Lihat";
+            }
+          });
+        }
+
+        const detailModul = {
+          "html-css": {
+            kategori: "Pemrograman",
+            judul: "Modul 1: HTML5 Semantik & CSS3 Murni",
+            ringkasan:
+              "Struktur semantik memperjelas peran bagian halaman, CSS Variables di :root mempermudah konsistensi warna, dan Grid/Flexbox serta @media query membuat layout responsif.",
+            poin: [
+              "Tag semantik seperti <main> dan <nav> memberi makna struktur halaman.",
+              "Custom property di :root dipakai dengan fungsi var(--nama-variabel).",
+            ],
+            topikQuiz: "html-css",
+          },
+          "js-dom": {
+            kategori: "Pemrograman",
+            judul: "Modul 2: JavaScript DOM, Array & LocalStorage",
+            ringkasan:
+              "DOM memungkinkan JS membaca dan mengubah elemen HTML, sementara localStorage menyimpan data teks (via JSON.stringify / JSON.parse) di browser.",
+            poin: [
+              "addEventListener menghubungkan aksi user seperti klik atau submit ke fungsi.",
+              "localStorage.setItem() menyimpan data walau halaman di-refresh.",
+            ],
+            topikQuiz: "js-dom",
+          },
+          arab: {
+            kategori: "Bahasa & Literasi",
+            judul: "Modul 3: Tata Bahasa Arab Dasar (Nahwu)",
+            ringkasan:
+              "Dalam ilmu nahwu dasar, kata terbagi menjadi Ism (kata benda/nama), Fi'il (kata kerja), dan Harf (huruf penghubung).",
+            poin: [
+              "Ism menunjukkan nama orang, tempat, benda, atau sifat.",
+              "Fi'il menunjukkan pekerjaan pada waktu tertentu.",
+            ],
+            topikQuiz: "arab",
+          },
+          "bahasa-arab-dasar": {
+            kategori: "Bahasa & Literasi",
+            judul: "Modul 4: Bahasa Arab Dasar, Kosakata & Percakapan",
+            ringkasan:
+              "Latihan sapaan sehari-hari dan kosakata sekolah seperti Kitabun (buku), Madrasatun (sekolah), dan Daftarun (buku tulis).",
+            poin: [
+              "Sabahul Khair dijawab dengan Sabahun Nur.",
+              "Kitabun berarti buku dan Madrasatun berarti sekolah.",
+            ],
+            topikQuiz: "bahasa-arab-dasar",
+          },
+          jaringan: {
+            kategori: "Ekskul & Soft Skill",
+            judul: "Modul 5: Jaringan Komputer & Router",
+            ringkasan:
+              "Router menghubungkan jaringan dan mengatur lalu lintas paket data antar perangkat serta gateway internet.",
+            poin: [
+              "IP Address berfungsi sebagai identitas unik perangkat di jaringan.",
+              "Bandwidth membatasi kapasitas transfer data per pengguna atau jalur.",
+            ],
+            topikQuiz: "jaringan",
+          },
+          presentasi: {
+            kategori: "Ekskul & Soft Skill",
+            judul: "Modul 6: Produktivitas & Presentasi Q&A",
+            ringkasan:
+              "Susun alur demo dari masalah ke solusi, validasi input agar tidak error saat dicoba penguji, lalu jawab pertanyaan singkat dan jelas.",
+            poin: [
+              "Validasi form mencegah input kosong masuk ke logika utama.",
+              "Jelaskan alur variabel dan kondisi secara runtut saat presentasi.",
+            ],
+            topikQuiz: "presentasi",
+          },
+          "agama-dasar": {
+            kategori: "Pelajaran Agama",
+            judul: "Modul 7: Fikih Ibadah & Akhlak Harian",
+            ringkasan:
+              "Membahas rukun Islam, jumlah rakaat salat wajib sehari semalam, dan adab terhadap orang tua serta guru.",
+            poin: [
+              "Rukun Islam berjumlah 5 perkara.",
+              "Salat fardhu sehari semalam totalnya 17 rakaat.",
+            ],
+            topikQuiz: "agama-dasar",
+          },
+          "matematika-dasar": {
+            kategori: "Matematika",
+            judul: "Modul 8: Aljabar Dasar, Persamaan & Logika Angka",
+            ringkasan:
+              "Utamakan perkalian dan pembagian sebelum penjumlahan/pengurangan, lalu gunakan operasi kebalikan untuk mencari nilai x.",
+            poin: ["12 + 8 × 2 = 28.", "Jika x + 7 = 15, maka x = 8."],
+            topikQuiz: "matematika-dasar",
+          },
+          "ips-dasar": {
+            kategori: "IPS",
+            judul: "Modul 9: Geografi, Ekonomi & Sejarah Indonesia",
+            ringkasan:
+              "Membahas kegiatan ekonomi (produksi, distribusi, konsumsi), letak wilayah, dan peristiwa sejarah kemerdekaan Indonesia.",
+            poin: [
+              "Proklamasi Kemerdekaan Indonesia dibacakan pada 17 Agustus 1945.",
+              "Distribusi adalah kegiatan menyalurkan barang ke konsumen.",
+            ],
+            topikQuiz: "ips-dasar",
+          },
+        };
+
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const courseCards = document.querySelectorAll(".course-card");
+        const searchInput = document.getElementById("catalog-search");
+        const emptyMsg = document.getElementById("empty-catalog-msg");
+
+        const readerBox = document.getElementById("module-reader");
+        const readerCategory = document.getElementById("reader-category");
+        const readerTitle = document.getElementById("reader-title");
+        const readerSummary = document.getElementById("reader-summary");
+        const readerAnswers = document.getElementById("reader-quiz-answers");
+        const closeModuleBtn = document.getElementById("close-module-btn");
+        const moduleQuizBtn = document.getElementById("module-quiz-btn");
+
+        let kategoriAktif = "semua";
+
+        function filterModul() {
+          const query = searchInput
+            ? searchInput.value.trim().toLowerCase()
+            : "";
+          let terlihat = 0;
+
+          for (let i = 0; i < courseCards.length; i++) {
+            const card = courseCards[i];
+            const kat = card.getAttribute("data-category") || "";
+            const teks = card.textContent.toLowerCase();
+
+            const cocokKat = kategoriAktif === "semua" || kat === kategoriAktif;
+            const cocokQuery = query === "" || teks.indexOf(query) !== -1;
+
+            if (cocokKat && cocokQuery) {
+              card.style.display = "";
+              terlihat = terlihat + 1;
+            } else {
+              card.style.display = "none";
+            }
+          }
+
+          if (emptyMsg) {
+            if (terlihat === 0) {
+              emptyMsg.classList.remove("hidden");
+            } else {
+              emptyMsg.classList.add("hidden");
+            }
+          }
+        }
+
+        function bukaDetailModul(moduleId) {
+          const item = detailModul[moduleId];
+          if (!item || !readerBox) {
+            return;
+          }
+
+          readerCategory.textContent = item.kategori;
+          readerTitle.textContent = item.judul;
+          readerSummary.textContent = item.ringkasan;
+          readerAnswers.innerHTML = "";
+
+          for (let i = 0; i < item.poin.length; i++) {
+            const li = document.createElement("li");
+            li.textContent = item.poin[i];
+            readerAnswers.appendChild(li);
+          }
+
+          if (moduleQuizBtn) {
+            moduleQuizBtn.href =
+              "pages/quiz.html?module=" + encodeURIComponent(item.topikQuiz);
+          }
+
+          readerBox.classList.remove("hidden");
+          readerBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        for (let i = 0; i < tabButtons.length; i++) {
+          tabButtons[i].addEventListener("click", function () {
+            for (let j = 0; j < tabButtons.length; j++) {
+              tabButtons[j].classList.remove("active");
+            }
+            tabButtons[i].classList.add("active");
+            kategoriAktif =
+              tabButtons[i].getAttribute("data-category") || "semua";
+            filterModul();
+          });
+        }
+
+        if (searchInput) {
+          searchInput.addEventListener("input", filterModul);
+        }
+
+        for (let i = 0; i < courseCards.length; i++) {
+          const card = courseCards[i];
+          const modId = card.getAttribute("data-module-id");
+          const btn = card.querySelector(".open-module-btn");
+
+          card.addEventListener("click", function (e) {
+            if (e.target.closest("a")) {
+              return;
+            }
+            bukaDetailModul(modId);
+          });
+
+          if (btn) {
+            btn.addEventListener("click", function (e) {
+              e.stopPropagation();
+              bukaDetailModul(modId);
+            });
+          }
+        }
+
+        if (closeModuleBtn && readerBox) {
+          closeModuleBtn.addEventListener("click", function () {
+            readerBox.classList.add("hidden");
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

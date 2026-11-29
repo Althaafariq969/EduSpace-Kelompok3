@@ -11,7 +11,35 @@ if (hamburgerBtn && navMenu) {
 }
 
 // =========================================
-// 2. TAB NAVIGATION & SEARCH KATALOG MODUL
+// 2. TOAST NOTIFIKASI GLOBAL
+// =========================================
+let toastTimeoutId = null;
+
+function showEduToast(message) {
+  let toastEl = document.getElementById("eduspace-toast");
+  if (!toastEl) {
+    toastEl = document.createElement("div");
+    toastEl.id = "eduspace-toast";
+    toastEl.className = "eduspace-toast";
+    toastEl.setAttribute("role", "status");
+    toastEl.setAttribute("aria-live", "polite");
+    document.body.appendChild(toastEl);
+  }
+
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+
+  if (toastTimeoutId) {
+    clearTimeout(toastTimeoutId);
+  }
+
+  toastTimeoutId = setTimeout(function () {
+    toastEl.classList.remove("show");
+  }, 2400);
+}
+
+// =========================================
+// 3. TAB NAVIGATION & SEARCH KATALOG MODUL
 // =========================================
 const tabButtons = document.querySelectorAll(".tab-btn");
 const courseCards = document.querySelectorAll(".course-card");
@@ -80,8 +108,11 @@ if (searchInput) {
 }
 
 // =========================================
-// 3. DATA MODUL BELAJAR & JAWABAN QUIZ
+// 4. DATA MODUL BELAJAR, INDIKATOR PROGRESS & JAWABAN QUIZ
 // =========================================
+const OPENED_MODULES_KEY = "eduspace_opened_modules_v1";
+const TRACKED_MODULES_KEY = "eduspace_tracked_modules_v1";
+
 const learningModules = {
   "html-css": {
     category: "Pemrograman",
@@ -150,6 +181,85 @@ const learningModules = {
   },
 };
 
+function readStringArrayStorage(storageKey) {
+  const raw = localStorage.getItem(storageKey);
+  if (!raw) {
+    return [];
+  }
+  const parsed = JSON.parse(raw);
+  if (Array.isArray(parsed)) {
+    return parsed;
+  }
+  return [];
+}
+
+function addUniqueToStorageArray(storageKey, value) {
+  if (!value) {
+    return;
+  }
+  const list = readStringArrayStorage(storageKey);
+  let exists = false;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === value) {
+      exists = true;
+      break;
+    }
+  }
+  if (!exists) {
+    list.push(value);
+    localStorage.setItem(storageKey, JSON.stringify(list));
+  }
+}
+
+function syncModuleProgressBadges() {
+  const openedList = readStringArrayStorage(OPENED_MODULES_KEY);
+  const trackedList = readStringArrayStorage(TRACKED_MODULES_KEY);
+
+  for (let i = 0; i < courseCards.length; i++) {
+    const card = courseCards[i];
+    const moduleId = card.getAttribute("data-module-id");
+    if (!moduleId) {
+      continue;
+    }
+
+    let isOpened = false;
+    for (let j = 0; j < openedList.length; j++) {
+      if (openedList[j] === moduleId) {
+        isOpened = true;
+        break;
+      }
+    }
+
+    let isTracked = false;
+    for (let j = 0; j < trackedList.length; j++) {
+      if (trackedList[j] === moduleId) {
+        isTracked = true;
+        break;
+      }
+    }
+
+    card.classList.remove("is-opened", "is-tracked");
+    const existingPill = card.querySelector(".module-status-pill");
+    if (existingPill) {
+      existingPill.remove();
+    }
+
+    if (isTracked) {
+      card.classList.add("is-opened", "is-tracked");
+      const pill = document.createElement("span");
+      pill.className = "module-status-pill tracked";
+      pill.textContent = "✓ Tercatat di Tracker";
+      card.appendChild(pill);
+    } else if (isOpened) {
+      card.classList.add("is-opened");
+      const pill = document.createElement("span");
+      pill.className = "module-status-pill";
+      pill.textContent = "• Sudah Dibaca";
+      card.appendChild(pill);
+    }
+  }
+}
+
 const openModuleButtons = document.querySelectorAll(".open-module-btn");
 const moduleReaderEl = document.getElementById("module-reader");
 const closeModuleBtnEl = document.getElementById("close-module-btn");
@@ -158,11 +268,17 @@ const readerTitleEl = document.getElementById("reader-title");
 const readerSummaryEl = document.getElementById("reader-summary");
 const readerQuizAnswersEl = document.getElementById("reader-quiz-answers");
 
+let activeModuleId = "";
+
 function openModule(moduleId) {
   const selectedModule = learningModules[moduleId];
   if (!selectedModule || !moduleReaderEl) {
     return;
   }
+
+  activeModuleId = moduleId;
+  addUniqueToStorageArray(OPENED_MODULES_KEY, moduleId);
+  syncModuleProgressBadges();
 
   if (readerCategoryEl) {
     readerCategoryEl.textContent = selectedModule.category;
@@ -202,8 +318,97 @@ if (closeModuleBtnEl && moduleReaderEl) {
   });
 }
 
+syncModuleProgressBadges();
+
 // =========================================
-// KONFIGURASI STORAGE & AKUN DEMO BAWAAN
+// 5. CATAT MODUL KE STUDY TRACKER + TOAST
+// =========================================
+const QUEUE_KEY = "eduspace_queued_tasks";
+const trackModuleBtnEl = document.getElementById("track-module-btn");
+
+if (trackModuleBtnEl) {
+  trackModuleBtnEl.addEventListener("click", function (event) {
+    event.preventDefault();
+    const targetUrl = trackModuleBtnEl.getAttribute("href");
+    const moduleTitle = readerTitleEl ? readerTitleEl.textContent.trim() : "";
+
+    if (moduleTitle !== "") {
+      const taskText = "Pelajari " + moduleTitle;
+      const existingQueue = readStringArrayStorage(QUEUE_KEY);
+
+      let alreadyQueued = false;
+      for (let i = 0; i < existingQueue.length; i++) {
+        if (existingQueue[i] === taskText) {
+          alreadyQueued = true;
+          break;
+        }
+      }
+
+      if (!alreadyQueued) {
+        existingQueue.push(taskText);
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(existingQueue));
+      }
+
+      if (activeModuleId !== "") {
+        addUniqueToStorageArray(TRACKED_MODULES_KEY, activeModuleId);
+        syncModuleProgressBadges();
+      }
+
+      showEduToast('Target "' + taskText + '" dicatat ke Study Tracker!');
+    } else {
+      showEduToast("Membuka Study Tracker...");
+    }
+
+    setTimeout(function () {
+      if (targetUrl) {
+        window.location.href = targetUrl;
+      }
+    }, 360);
+  });
+}
+
+// =========================================
+// 6. SALIN ALAMAT LOKASI FOOTER + TOAST
+// =========================================
+const copyAddressBtnEl = document.getElementById("copy-address-btn");
+const idnAddressTextEl = document.getElementById("idn-address-text");
+
+if (copyAddressBtnEl && idnAddressTextEl) {
+  copyAddressBtnEl.addEventListener("click", function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const fullAddress =
+      "IDN Boarding School Jonggol — " + idnAddressTextEl.textContent.trim();
+
+    function markAddressCopied() {
+      copyAddressBtnEl.textContent = "✓ Alamat Disalin";
+      copyAddressBtnEl.classList.add("copied");
+      showEduToast("Alamat IDN Boarding School Jonggol berhasil disalin!");
+
+      setTimeout(function () {
+        copyAddressBtnEl.textContent = "Salin Alamat";
+        copyAddressBtnEl.classList.remove("copied");
+      }, 2000);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(fullAddress)
+        .then(function () {
+          markAddressCopied();
+        })
+        .catch(function () {
+          markAddressCopied();
+        });
+    } else {
+      markAddressCopied();
+    }
+  });
+}
+
+// =========================================
+// 7. KONFIGURASI STORAGE & AKUN DEMO BAWAAN
 // =========================================
 const USERS_KEY = "eduspace_users_v1";
 const SESSION_KEY = "eduspace_active_user_v1";
@@ -358,7 +563,7 @@ function renderNavbarUser(activeUser) {
 }
 
 // =========================================
-// PERPINDAHAN ANTAR CARD (LOGIN <-> REGISTER)
+// 8. PERPINDAHAN ANTAR CARD (LOGIN <-> REGISTER)
 // =========================================
 function switchAuthCard(targetCard) {
   if (isSwappingCard || currentActiveCard === targetCard) {
@@ -417,7 +622,7 @@ for (let i = 0; i < allAuthTabBtns.length; i++) {
 }
 
 // =========================================
-// ISI AKUN DEMO CEPAT
+// 9. ISI AKUN DEMO CEPAT
 // =========================================
 const fillDemoBtn = document.getElementById("fill-demo-btn");
 if (fillDemoBtn) {
@@ -432,7 +637,7 @@ if (fillDemoBtn) {
 }
 
 // =========================================
-// SUBMIT LOGIN
+// 10. SUBMIT LOGIN & REGISTER
 // =========================================
 const loginFormEl = document.getElementById("login-form");
 if (loginFormEl) {
@@ -486,9 +691,6 @@ if (loginFormEl) {
   });
 }
 
-// =========================================
-// SUBMIT REGISTER
-// =========================================
 const registerFormEl = document.getElementById("register-form");
 if (registerFormEl) {
   registerFormEl.addEventListener("submit", function (event) {
@@ -563,3 +765,452 @@ if (getActiveUser()) {
 } else {
   showGateWithAnim();
 }
+
+// =========================================
+// 11. PARALLAX & HORIZONTAL SCROLL
+// =========================================
+function initScrollEffects() {
+  if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const heroContent = document.querySelector(".hero-content");
+  const heroBadge = document.querySelector(".hero .badge");
+
+  if (heroContent) {
+    heroContent.classList.add("parallax-layer");
+    gsap.to(heroContent, {
+      y: 70,
+      opacity: 0.72,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+  }
+
+  if (heroBadge) {
+    heroBadge.classList.add("parallax-layer");
+    gsap.to(heroBadge, {
+      y: -24,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+  }
+
+  const catalogSection = document.querySelector(".horizontal-scroll-section");
+  const catalogGrid = document.getElementById("catalog-grid");
+
+  if (catalogSection && catalogGrid && window.innerWidth > 768) {
+    catalogSection.classList.add("horizontal-scroll-active");
+
+    function getScrollAmount() {
+      const trackWidth = catalogGrid.scrollWidth;
+      const containerWidth = catalogGrid.parentElement.clientWidth;
+      if (trackWidth > containerWidth) {
+        return trackWidth - containerWidth;
+      }
+      return 0;
+    }
+
+    gsap.to(catalogGrid, {
+      x: function () {
+        return -getScrollAmount();
+      },
+      ease: "none",
+      scrollTrigger: {
+        trigger: catalogSection,
+        start: "top 18%",
+        end: function () {
+          const amount = getScrollAmount();
+          if (amount > 400) {
+            return "+=" + amount;
+          }
+          return "+=400";
+        },
+        scrub: 1,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+  }
+}
+
+window.addEventListener("load", function () {
+  initScrollEffects();
+  if (typeof ScrollTrigger !== "undefined") {
+    ScrollTrigger.refresh();
+  }
+});
+
+// =========================================
+// FLOATING PILL NAVBAR (LOGO ONLY ON SCROLL + CLICK TO EXPAND)
+// =========================================
+(function () {
+  const SCROLL_THRESHOLD = 70;
+  let isExpandedByClick = false;
+  let ticking = false;
+
+  function findTargetHeader() {
+    return (
+      document.querySelector("header.navbar") ||
+      document.querySelector("header")
+    );
+  }
+
+  function injectFloatingPillStyles() {
+    if (document.getElementById("eduspace-floating-pill-style")) {
+      return;
+    }
+
+    const styleEl = document.createElement("style");
+    styleEl.id = "eduspace-floating-pill-style";
+    styleEl.textContent = `
+      .eduspace-pill-host {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 950;
+        width: min(1140px, calc(100% - 28px));
+        border-radius: 22px;
+        background: rgba(13, 18, 28, 0.76);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(229, 184, 75, 0.28);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        transition:
+          width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.3s ease,
+          border-color 0.3s ease,
+          box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Mode Logo Saja saat di-scroll & belum diklik */
+      .eduspace-pill-host.is-logo-pill {
+        width: auto;
+        max-width: calc(100vw - 24px);
+        border-radius: 999px;
+        background: rgba(15, 20, 32, 0.9);
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        border-color: rgba(229, 184, 75, 0.52);
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.65),
+          0 0 26px rgba(229, 184, 75, 0.22);
+        cursor: pointer;
+      }
+
+      .eduspace-pill-host.is-logo-pill .nav-container {
+        width: auto;
+        min-height: 52px;
+        padding: 6px 14px;
+        gap: 0;
+        justify-content: center;
+      }
+
+      .eduspace-pill-host.is-logo-pill .brand-text,
+      .eduspace-pill-host.is-logo-pill .nav-menu,
+      .eduspace-pill-host.is-logo-pill .hamburger {
+        display: none !important;
+      }
+
+      .eduspace-pill-host.is-logo-pill .brand-mark {
+        width: 30px;
+        height: 30px;
+        transition: transform 0.25s ease;
+      }
+
+      .eduspace-pill-host.is-logo-pill:hover .brand-mark {
+        transform: scale(1.08);
+      }
+
+      /* Mode Mekar / Pill Menu saat logo pill diklik */
+      .eduspace-pill-host.is-logo-pill.is-expanded {
+        border-radius: 999px;
+        cursor: default;
+      }
+
+      .eduspace-pill-host.is-logo-pill.is-expanded .nav-container {
+        gap: 12px;
+        padding: 6px 16px;
+      }
+
+      .eduspace-pill-host.is-logo-pill.is-expanded .nav-menu {
+        display: flex !important;
+        align-items: center;
+        position: static;
+        width: auto;
+        background: transparent;
+        border: none;
+        padding: 0;
+      }
+
+      .eduspace-pill-host.is-logo-pill.is-expanded .nav-list {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .eduspace-pill-host.is-logo-pill.is-expanded .nav-link {
+        padding: 6px 12px;
+        font-size: 0.84rem;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 720px) {
+        .eduspace-pill-host.is-logo-pill.is-expanded .nav-list {
+          gap: 2px;
+        }
+
+        .eduspace-pill-host.is-logo-pill.is-expanded .nav-link {
+          padding: 6px 9px;
+          font-size: 0.78rem;
+        }
+      }
+    `;
+    document.head.appendChild(styleEl);
+  }
+
+  function syncPillState(headerEl) {
+    const scrollY =
+      window.scrollY ||
+      window.pageYOffset ||
+      document.documentElement.scrollTop ||
+      0;
+
+    if (scrollY > SCROLL_THRESHOLD) {
+      headerEl.classList.add("is-logo-pill");
+      if (isExpandedByClick) {
+        headerEl.classList.add("is-expanded");
+      } else {
+        headerEl.classList.remove("is-expanded");
+      }
+    } else {
+      isExpandedByClick = false;
+      headerEl.classList.remove("is-logo-pill", "is-expanded");
+    }
+
+    ticking = false;
+  }
+
+  function initFloatingPill() {
+    const headerEl = findTargetHeader();
+    if (!headerEl) {
+      return;
+    }
+
+    injectFloatingPillStyles();
+    headerEl.classList.add("eduspace-pill-host");
+    syncPillState(headerEl);
+
+    headerEl.addEventListener("click", function (event) {
+      if (!headerEl.classList.contains("is-logo-pill")) {
+        return;
+      }
+
+      const clickedNavLink = event.target.closest("a.nav-link");
+      if (clickedNavLink) {
+        return;
+      }
+
+      event.preventDefault();
+      isExpandedByClick = !isExpandedByClick;
+      syncPillState(headerEl);
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!isExpandedByClick) {
+        return;
+      }
+      if (!headerEl.contains(event.target)) {
+        isExpandedByClick = false;
+        syncPillState(headerEl);
+      }
+    });
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(function () {
+            syncPillState(headerEl);
+          });
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFloatingPill);
+  } else {
+    initFloatingPill();
+  }
+})();
+
+(function () {
+  if (document.getElementById("eduspace-corner-timer")) return;
+  const KEY = "eduspace_focus_timer_state_v1";
+
+  const style = document.createElement("style");
+  style.textContent = `
+    @keyframes eduspaceTickPop {
+      0% { transform: scale(0.86) translateY(3px); filter: brightness(1.45); }
+      55% { transform: scale(1.08) translateY(-1px); filter: brightness(1.2); }
+      100% { transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+    .eduspace-tick-anim { animation: eduspaceTickPop 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    #eduspace-corner-timer {
+      position: fixed;
+      left: clamp(12px, 2.5vw, 24px);
+      bottom: clamp(12px, 2.5vw, 24px);
+      z-index: 9985;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(9px, 1.4vw, 13px) clamp(14px, 2vw, 20px);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(18, 24, 36, 0.92), rgba(10, 14, 22, 0.96));
+      border: 1px solid rgba(255, 226, 138, 0.45);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(229, 184, 75, 0.2);
+    }
+    #eduspace-corner-digits {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #ffe28a;
+      text-shadow: 0 0 18px rgba(229, 184, 75, 0.45);
+    }
+    #eduspace-shared-done-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 10, 17, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    #eduspace-shared-done-modal.active { display: flex; }
+  `;
+  document.head.appendChild(style);
+
+  const box = document.createElement("div");
+  box.id = "eduspace-corner-timer";
+  box.innerHTML = `<span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#cbd5e1;">Fokus</span><span id="eduspace-corner-digits">25:00</span>`;
+  document.body.appendChild(box);
+
+  const modal = document.createElement("div");
+  modal.id = "eduspace-shared-done-modal";
+  modal.innerHTML = `
+    <div style="width:min(520px,100%);padding:32px;border-radius:24px;text-align:center;background:rgba(15,20,31,0.96);border:1px solid rgba(255,226,138,0.5);box-shadow:0 28px 70px rgba(0,0,0,0.75);">
+      <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#ffe28a;margin-bottom:10px;">✦ Waktu Habis ✦</div>
+      <h2 style="color:#fff;font-size:1.8rem;margin-bottom:12px;">Sesi Belajar Selesai!</h2>
+      <p style="color:#ffe28a;font-size:1.05rem;line-height:1.6;margin-bottom:22px;">“Konsistensi kecil yang lo jaga hari ini adalah pondasi besar buat hasil luar biasa di depan.”</p>
+      <button type="button" id="eduspace-shared-close" style="padding:10px 22px;border-radius:999px;border:none;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ffe28a,#e5b84b);color:#11151d;">Oke, Mengerti</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  document
+    .getElementById("eduspace-shared-close")
+    .addEventListener("click", function () {
+      modal.classList.remove("active");
+    });
+
+  const digitsEl = document.getElementById("eduspace-corner-digits");
+  let prevStr = "";
+
+  function updateSharedTimer() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) {
+        box.style.display = "none";
+        return;
+      }
+      const st = JSON.parse(raw);
+      if (st && st.isRunning && st.endTime) {
+        const left = Math.max(0, Math.ceil((st.endTime - Date.now()) / 1000));
+        if (left > 0) {
+          const m = String(Math.floor(left / 60)).padStart(2, "0");
+          const s = String(left % 60).padStart(2, "0");
+          const str = m + ":" + s;
+          box.style.display = "inline-flex";
+          if (str !== prevStr) {
+            prevStr = str;
+            digitsEl.textContent = str;
+            digitsEl.classList.remove("eduspace-tick-anim");
+            void digitsEl.offsetWidth;
+            digitsEl.classList.add("eduspace-tick-anim");
+          }
+          return;
+        }
+        st.isRunning = false;
+        st.endTime = null;
+        st.remainingSeconds = 0;
+        st.completedPendingAck = true;
+        localStorage.setItem(KEY, JSON.stringify(st));
+      }
+
+      box.style.display = "none";
+      if (st && st.completedPendingAck) {
+        st.completedPendingAck = false;
+        localStorage.setItem(KEY, JSON.stringify(st));
+        modal.classList.add("active");
+      }
+    } catch (e) {
+      box.style.display = "none";
+    }
+  }
+
+  updateSharedTimer();
+  setInterval(updateSharedTimer, 250);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) updateSharedTimer();
+  });
+})();
+
+// Toggle lihat/sembunyikan password di form login & register
+(function () {
+  const toggleButtons = document.querySelectorAll(".password-toggle-btn");
+
+  for (let i = 0; i < toggleButtons.length; i++) {
+    toggleButtons[i].addEventListener("click", function () {
+      const targetId = toggleButtons[i].getAttribute("data-toggle-password");
+      const inputEl = document.getElementById(targetId);
+
+      if (!inputEl) {
+        return;
+      }
+
+      if (inputEl.type === "password") {
+        inputEl.type = "text";
+        toggleButtons[i].textContent = "Tutup";
+      } else {
+        inputEl.type = "password";
+        toggleButtons[i].textContent = "Lihat";
+      }
+    });
+  }
+})();
