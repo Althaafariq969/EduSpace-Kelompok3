@@ -11,6 +11,54 @@
     />
     <link rel="stylesheet" href="css/style.css" />
     <style>
+      .auth-stage {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+
+      .login-card,
+      .register-card {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .login-card .btn,
+      .register-card .btn,
+      .btn-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+        flex: none !important;
+      }
+
+      .password-field-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+        z-index: 5;
+      }
+
+      .password-field-wrap input {
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 76px;
+      }
+
+      .password-toggle-btn {
+        position: relative;
+        z-index: 25;
+        pointer-events: auto;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
       .module-reader {
         margin-top: 24px;
         padding: 24px;
@@ -1038,25 +1086,32 @@
     <!-- TOGGLE PASSWORD + KATALOG 9 MODUL BISA DIKLIK -->
     <script>
       (function () {
-        const toggleButtons = document.querySelectorAll(".password-toggle-btn");
-        for (let i = 0; i < toggleButtons.length; i++) {
-          toggleButtons[i].addEventListener("click", function () {
-            const targetId = toggleButtons[i].getAttribute(
-              "data-toggle-password",
-            );
-            const inputEl = document.getElementById(targetId);
+        window.addEventListener(
+          "click",
+          function (e) {
+            const btn = e.target.closest(".password-toggle-btn");
+            if (!btn) {
+              return;
+            }
+            const wrap = btn.closest(".password-field-wrap");
+            const targetId = btn.getAttribute("data-toggle-password");
+            const inputEl =
+              (targetId && document.getElementById(targetId)) ||
+              (wrap && wrap.querySelector("input"));
             if (!inputEl) {
               return;
             }
+            e.preventDefault();
             if (inputEl.type === "password") {
               inputEl.type = "text";
-              toggleButtons[i].textContent = "Tutup";
+              btn.textContent = "Tutup";
             } else {
               inputEl.type = "password";
-              toggleButtons[i].textContent = "Lihat";
+              btn.textContent = "Lihat";
             }
-          });
-        }
+          },
+          true,
+        );
 
         const detailModul = {
           "html-css": {

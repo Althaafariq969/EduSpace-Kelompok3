@@ -1214,3 +1214,24 @@ window.addEventListener("load", function () {
     });
   }
 })();
+
+document.addEventListener("click", function (event) {
+  const toggleBtn = event.target.closest(".password-toggle-btn");
+  if (!toggleBtn) {
+    return;
+  }
+
+  const targetId = toggleBtn.getAttribute("data-toggle-password");
+  if (!targetId) {
+    return;
+  }
+
+  const passwordInput = document.getElementById(targetId);
+  if (!passwordInput) {
+    return;
+  }
+
+  const isHidden = passwordInput.type === "password";
+  passwordInput.type = isHidden ? "text" : "password";
+  toggleBtn.textContent = isHidden ? "Tutup" : "Lihat";
+});
